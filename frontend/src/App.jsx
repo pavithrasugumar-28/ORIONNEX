@@ -1,0 +1,38 @@
+import { Navigate, Route, Routes } from 'react-router-dom'
+import { useAuth } from './auth.jsx'
+import AuthPage from './pages/AuthPage.jsx'
+import DashboardLayout from './pages/DashboardLayout.jsx'
+import CollectionDetail from './pages/CollectionDetail.jsx'
+import AnalysisDetail from './pages/AnalysisDetail.jsx'
+import FundamentalPage from './pages/FundamentalPage.jsx'
+import Home from './pages/Home.jsx'
+import MarketDataPage from './pages/MarketDataPage.jsx'
+import Overview from './pages/Overview.jsx'
+import PreferencesPage from './pages/PreferencesPage.jsx'
+import ResearchPage from './pages/ResearchPage.jsx'
+import WatchlistPage from './pages/WatchlistPage.jsx'
+
+export default function App() {
+  const { user, loading } = useAuth()
+  if (loading) {
+    return <div className="grid min-h-screen place-items-center"><div className="h-7 w-7 animate-spin rounded-full border-2 border-cobalt border-t-transparent" /></div>
+  }
+  return (
+    <Routes>
+      <Route path="/" element={<Home />} />
+      <Route path="/login" element={user ? <Navigate to="/dashboard" replace /> : <AuthPage mode="login" />} />
+      <Route path="/register" element={user ? <Navigate to="/dashboard" replace /> : <AuthPage mode="register" />} />
+      <Route path="/dashboard" element={user ? <DashboardLayout /> : <Navigate to="/login" replace />}>
+        <Route index element={<Overview />} />
+        <Route path="watchlist" element={<WatchlistPage />} />
+        <Route path="market-data" element={<MarketDataPage />} />
+        <Route path="market-data/:id" element={<CollectionDetail />} />
+        <Route path="fundamental" element={<FundamentalPage />} />
+        <Route path="fundamental/:id" element={<AnalysisDetail />} />
+        <Route path="research" element={<ResearchPage />} />
+        <Route path="preferences" element={<PreferencesPage />} />
+      </Route>
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  )
+}
